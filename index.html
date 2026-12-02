@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Crea etiquetas ZPL de 100 × 100 mm con texto o imágenes.">
+  <title>Generador ZPL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="zpl.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Saltar al lienzo</a>
+
+  <header class="app-header d-flex align-items-center gap-3 px-3 px-lg-4">
+    <div class="brand-mark" aria-hidden="true">Z</div>
+    <div>
+      <h1 class="brand-title">Generador ZPL</h1>
+      <p class="brand-subtitle mb-0">Etiquetas simples, listas para imprimir</p>
+    </div>
+    <div class="header-actions ms-auto d-flex align-items-center gap-2">
+      <button class="btn btn-outline-subtle" id="copyButton" type="button" disabled>Copiar ZPL</button>
+      <button class="btn btn-accent" id="downloadButton" type="button" disabled>Descargar .zpl</button>
+    </div>
+  </header>
+
+  <div class="workspace d-flex">
+    <aside class="sidebar p-3 p-lg-4" aria-labelledby="settingsHeading">
+      <h2 class="h5 mb-1" id="settingsHeading">Contenido de etiqueta</h2>
+      <p class="text-muted-custom small mb-4">Elige una de las dos opciones.</p>
+
+      <fieldset class="mb-4">
+        <legend class="section-label mb-2">Modo de diseño</legend>
+        <div class="mode-options">
+          <div class="form-check mode-option">
+            <input class="form-check-input" id="textMode" name="designMode" type="radio" value="text" aria-controls="textSettings" checked>
+            <label class="form-check-label" for="textMode">Texto</label>
+          </div>
+          <div class="form-check mode-option">
+            <input class="form-check-input" id="imageMode" name="designMode" type="radio" value="image" aria-controls="imageSettings">
+            <label class="form-check-label" for="imageMode">Imagen</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <section id="textSettings" aria-labelledby="textHeading">
+        <h3 class="section-label mb-3" id="textHeading">Texto de la etiqueta</h3>
+        <div class="mb-3">
+          <label class="form-label" for="fontChoice">Tipografía</label>
+          <select class="form-select" id="fontChoice">
+            <option value="DejaVu Sans" selected>DejaVu Sans</option>
+            <option value="DejaVu Serif">DejaVu Serif</option>
+            <option value="DejaVu Sans Mono">DejaVu Sans Mono</option>
+          </select>
+          <div class="form-text text-muted-custom">Las fuentes locales se incluyen en la carpeta fonts/.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="labelText">Texto</label>
+          <textarea class="form-control" id="labelText" rows="7" maxlength="1600" aria-describedby="textHelp textError">Hola mundo</textarea>
+          <div class="form-text text-muted-custom" id="textHelp">Se conservan los espacios y cada salto de línea. Máximo 40 líneas.</div>
+          <p class="form-text text-danger" id="textError" role="alert" hidden></p>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" id="centerText" type="checkbox" checked>
+          <label class="form-check-label" for="centerText">Ajustar automáticamente y centrar</label>
+        </div>
+        <p class="form-text text-muted-custom mt-1">Activado por defecto. Desactívalo para definir tamaño y ubicación.</p>
+        <div id="manualTextSettings" class="manual-text-settings mt-3" hidden>
+          <div class="mb-3">
+            <label class="form-label d-flex justify-content-between" for="textFontSize">
+              <span>Tamaño del texto</span>
+              <output id="textFontSizeValue" for="textFontSize">32 puntos</output>
+            </label>
+            <input class="form-range" id="textFontSize" type="range" min="8" max="160" step="1" value="32" aria-valuetext="32 puntos">
+            <div class="form-text text-muted-custom">Tamaño de fuente en puntos de impresora (dots).</div>
+          </div>
+          <div>
+            <label class="form-label" for="textAnchor">Ubicación del texto</label>
+            <select class="form-select" id="textAnchor">
+              <option value="top-left">Arriba a la izquierda</option>
+              <option value="top-center">Arriba al centro</option>
+              <option value="top-right">Arriba a la derecha</option>
+              <option value="middle-left">Al centro a la izquierda</option>
+              <option value="middle-center" selected>Al centro</option>
+              <option value="middle-right">Al centro a la derecha</option>
+              <option value="bottom-left">Abajo a la izquierda</option>
+              <option value="bottom-center">Abajo al centro</option>
+              <option value="bottom-right">Abajo a la derecha</option>
+            </select>
+            <div class="form-text text-muted-custom">La posición se calcula desde el borde de la etiqueta.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="imageSettings" aria-labelledby="imageHeading" hidden>
+        <h3 class="section-label mb-3" id="imageHeading">Imagen de la etiqueta</h3>
+        <div class="mb-3">
+          <label class="form-label" for="imageFile">Selecciona una imagen</label>
+          <input class="form-control" id="imageFile" type="file" accept="image/*">
+          <div class="form-text text-muted-custom" id="imageHelp">PNG, JPG, WebP, GIF, SVG, BMP y otros formatos que admita el navegador. Máximo 10 MB; se imprime en blanco y negro.</div>
+          <p class="form-text text-danger" id="imageError" role="alert" hidden></p>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="imageDescription">Descripción accesible</label>
+          <input class="form-control" id="imageDescription" type="text" maxlength="160" aria-describedby="descriptionHelp" disabled>
+          <div class="form-text text-muted-custom" id="descriptionHelp">Describe la imagen; es necesaria para exportar este modo.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label d-flex justify-content-between" for="imageScale">
+            <span>Tamaño de imagen</span>
+            <output id="imageScaleValue" for="imageScale">80 %</output>
+          </label>
+          <input class="form-range" id="imageScale" type="range" min="10" max="100" step="1" value="80" aria-valuetext="80 por ciento del tamaño máximo">
+          <div class="form-text text-muted-custom">Escala proporcional, centrada dentro de la etiqueta.</div>
+        </div>
+        <button class="btn btn-outline-subtle btn-sm" id="removeImageButton" type="button" disabled>Quitar imagen</button>
+      </section>
+
+      <fieldset class="mt-4">
+        <legend class="section-label mb-2">Salida de impresión</legend>
+        <div class="mb-3">
+          <label class="form-label" for="quantity">Cantidad de etiquetas</label>
+          <input class="form-control" id="quantity" type="number" min="1" max="9999" step="1" value="1">
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" id="invertColors" type="checkbox">
+          <label class="form-check-label" for="invertColors">Invertir colores</label>
+        </div>
+        <p class="form-text text-muted-custom mt-1">Imprime el fondo oscuro y el contenido claro.</p>
+      </fieldset>
+
+      <div class="help-card mt-4">
+        <p class="mb-0 small">Formato fijo: <strong>100 × 100 mm</strong>, impresora de <strong>203 dpi</strong> (800 × 800 puntos).</p>
+      </div>
+    </aside>
+
+    <main class="main-area flex-grow-1 p-3 p-lg-4" id="mainContent" tabindex="-1">
+      <section aria-labelledby="canvasHeading">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+          <div>
+            <h2 class="h5 mb-1" id="canvasHeading">Lienzo de vista previa</h2>
+            <p class="small text-muted-custom mb-0">100 × 100 mm · 203 dpi · 800 × 800 puntos</p>
+          </div>
+          <span class="small text-muted-custom" id="modeSummary">Modo: texto</span>
+        </div>
+        <div class="surface canvas-wrap mb-4">
+          <canvas id="labelCanvas" width="800" height="800" role="img" aria-labelledby="canvasHeading" aria-describedby="previewDescription"></canvas>
+          <p class="visually-hidden" id="previewDescription">Vista previa de etiqueta de 100 por 100 milímetros con el texto centrado: Hola mundo</p>
+        </div>
+      </section>
+
+      <section class="surface code-panel" aria-labelledby="codeHeading">
+        <div class="code-heading">
+          <div>
+              <h2 class="h6 mb-1" id="codeHeading">Código ZPL</h2>
+              <p class="small text-muted-custom mb-0">Mapa de bits comprimido en formato Z64.</p>
+          </div>
+            <span class="small text-muted-custom" id="outputSummary" aria-label="Tamaño del archivo ZPL"></span>
+        </div>
+        <label class="visually-hidden" for="zplOutput">Código ZPL generado</label>
+        <textarea class="form-control code-editor" id="zplOutput" rows="8" readonly spellcheck="false" aria-describedby="codeHelp"></textarea>
+        <p class="visually-hidden" id="codeHelp">Campo de solo lectura. Usa el botón Copiar ZPL para copiar el contenido.</p>
+        <p class="form-text text-danger mx-3" id="outputError" role="alert" hidden></p>
+      </section>
+      <p class="small text-muted-custom mt-2">La vista previa es aproximada. Prueba el archivo en tu impresora antes de imprimir en lote.</p>
+    </main>
+  </div>
+
+  <div class="visually-hidden" id="statusMessage" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
