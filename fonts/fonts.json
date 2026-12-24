@@ -1,0 +1,18 @@
+[
+  {
+    "family": "DejaVu Sans",
+    "file": "fonts/DejaVuSans.ttf"
+  },
+  {
+    "family": "DejaVu Sans Mono",
+    "file": "fonts/DejaVuSansMono.ttf"
+  },
+  {
+    "family": "DejaVu Serif",
+    "file": "fonts/DejaVuSerif.ttf"
+  },
+  {
+    "family": "LIBERTARIO",
+    "file": "fonts/LIBERTARIO.otf"
+  }
+]

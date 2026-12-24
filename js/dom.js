@@ -1,0 +1,33 @@
+export const elements = Object.freeze({
+  textMode: document.getElementById("textMode"),
+  imageMode: document.getElementById("imageMode"),
+  textSettings: document.getElementById("textSettings"),
+  imageSettings: document.getElementById("imageSettings"),
+  fontChoice: document.getElementById("fontChoice"),
+  labelText: document.getElementById("labelText"),
+  textError: document.getElementById("textError"),
+  centerText: document.getElementById("centerText"),
+  manualTextSettings: document.getElementById("manualTextSettings"),
+  textFontSize: document.getElementById("textFontSize"),
+  textFontSizeValue: document.getElementById("textFontSizeValue"),
+  textAnchor: document.getElementById("textAnchor"),
+  imageFile: document.getElementById("imageFile"),
+  imageDescription: document.getElementById("imageDescription"),
+  imageError: document.getElementById("imageError"),
+  imageScale: document.getElementById("imageScale"),
+  imageScaleValue: document.getElementById("imageScaleValue"),
+  removeImageButton: document.getElementById("removeImageButton"),
+  quantity: document.getElementById("quantity"),
+  invertColors: document.getElementById("invertColors"),
+  canvas: document.getElementById("labelCanvas"),
+  previewDescription: document.getElementById("previewDescription"),
+  modeSummary: document.getElementById("modeSummary"),
+  output: document.getElementById("zplOutput"),
+  outputSummary: document.getElementById("outputSummary"),
+  outputError: document.getElementById("outputError"),
+  status: document.getElementById("statusMessage"),
+  copyButton: document.getElementById("copyButton"),
+  downloadButton: document.getElementById("downloadButton")
+});
+
+export const canvasContext = elements.canvas.getContext("2d", { willReadFrequently: true });

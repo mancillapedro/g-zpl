@@ -8,8 +8,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="styles.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
-  <script src="zpl.js" defer></script>
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Saltar al lienzo</a>
@@ -49,14 +48,10 @@
         <h3 class="section-label mb-3" id="textHeading">Texto de la etiqueta</h3>
         <div class="mb-3">
           <label class="form-label" for="fontChoice">Tipografía</label>
-          <select class="form-select" id="fontChoice">
-            <option value="DejaVu Sans" selected>DejaVu Sans</option>
-            <option value="DejaVu Serif">DejaVu Serif</option>
-            <option value="DejaVu Sans Mono">DejaVu Sans Mono</option>
-            <option value="LIBERTARIO">LIBERTARIO</option>
-            
+          <select class="form-select" id="fontChoice" aria-describedby="fontHelp">
+            <option value="" selected>Cargando tipografías…</option>
           </select>
-          <div class="form-text text-muted-custom">Las fuentes locales se incluyen en la carpeta fonts/.</div>
+          <div class="form-text text-muted-custom" id="fontHelp">Las tipografías compatibles de la carpeta fonts/ se agregan automáticamente.</div>
         </div>
         <div class="mb-3">
           <label class="form-label" for="labelText">Texto</label>

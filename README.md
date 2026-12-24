@@ -6,7 +6,7 @@ Editor en el navegador para crear una etiqueta ZPL de tamaño fijo: **100 × 100
 
 - **Texto:** conserva los espacios y los saltos de línea, con un máximo de 40 líneas. «Ajustar automáticamente y centrar» maximiza el tamaño de la fuente sin que el bloque exceda el lienzo. Al desactivarlo, se puede escoger un tamaño de 8 a 160 puntos y una de nueve posiciones: cuatro esquinas, cuatro centros de lado y centro.
 - **Imagen:** acepta imágenes decodificables por el navegador, por ejemplo PNG, JPG, WebP, GIF, SVG y BMP. Otros formatos también funcionarán si el navegador puede abrirlos. El límite es 10 MB. La imagen se centra, conserva su proporción y se convierte a blanco y negro para generar el gráfico ZPL. Para exportar este modo, completa la descripción accesible.
-- **Tipografía:** el selector incluye DejaVu Sans, DejaVu Serif y DejaVu Sans Mono, servidas localmente desde `fonts/`. El listado es intencionalmente hardcodeado; el aviso de licencia está en `fonts/COPYRIGHT-DejaVu.txt`.
+- **Tipografía:** el selector incluye automáticamente las fuentes `.ttf`, `.otf`, `.woff` y `.woff2` de `fonts/`. El manifiesto se genera al publicar y el script para generarlo localmente es `scripts/generate-font-manifest.py`. Revisa y conserva las licencias de cada tipografía.
 - **Salida:** el control de cantidad añade `^PQ` al ZPL. «Invertir colores» invierte el lienzo completo en ambos modos.
 
 El texto y las imágenes se rasterizan para que la tipografía elegida coincida con la impresión. El mapa de bits se comprime en formato Z64 dentro de `^GFA`; la interfaz muestra el tamaño anterior y posterior a la compresión. Las Zebra ZD420 y ZD421 admiten ZPL; no eran los modelos a los que apuntaba la advertencia genérica sobre equipos antiguos. Confirma la compatibilidad con el firmware instalado y prueba una etiqueta antes de imprimir en lote. El código se puede copiar o descargar como `etiqueta-text.zpl` o `etiqueta-image.zpl`.
@@ -19,22 +19,19 @@ El workflow `.github/workflows/deploy-pages.yml` publica los archivos estáticos
 
 - `index.html`: estructura y controles accesibles.
 - `styles.css`: tema oscuro y diseño adaptable.
-- `app.js`: controles, tipografías, vista previa e interacción.
+- `app.js`: punto de entrada de la aplicación.
+- `js/app.js`: coordinación de la interfaz y sus eventos.
+- `js/dom.js`, `js/constants.js`: referencias del DOM y constantes compartidas.
+- `js/fonts.js`: carga del manifiesto y registro de tipografías locales.
+- `js/text.js`, `js/images.js`: cálculo/representación de texto e imágenes.
 - `zpl.js`: empaquetado del mapa de bits, compresión Z64, CRC y estructura ZPL.
-- `fonts/`: tipografías DejaVu y su aviso de licencia.
+- `fonts/`: tipografías, licencias y manifiesto generado.
 
 ## Organización del JavaScript
 
-`app.js` separa la conversión de texto y la de imagen:
+`js/app.js` coordina la aplicación; `js/text.js`, `js/images.js` y `js/fonts.js` mantienen separadas las operaciones de cada área. `zpl.js` es un módulo independiente: convierte los píxeles en bytes, los comprime con zlib/deflate, los codifica como Z64 y calcula el CRC-16 requerido por Zebra.
 
-- `textLayout()` calcula tamaño, alineación y coordenadas compartidas por la vista previa y el ZPL. En modo automático, busca por medición de texto la fuente más grande que cabe en el área imprimible.
-- `drawTextPreview()` usa la fuente local seleccionada. `printableCanvasPixels()` umbraliza el lienzo y aplica la inversión antes de imprimir.
-- `imageBitmap()` adapta la proporción de las imágenes y las convierte a monocromo.
-- `updateDesign()` sincroniza controles y vista previa; `generateZpl()` pide al codificador comprimido el ZPL y descarta resultados de ediciones anteriores.
-- `loadImage()` valida el archivo y usa una versión de carga para evitar que una selección anterior reemplace la más reciente.
-- `zpl.js` convierte los píxeles en bytes, los comprime con zlib/deflate, los codifica como Z64 y calcula el CRC-16 requerido por Zebra.
-
-Para añadir una tipografía, copia el archivo `.ttf` o `.otf` y su licencia a `fonts/`, registra su `@font-face` en `styles.css`, agrega la opción a `index.html` y su nombre permitido en `FONT_FAMILIES` dentro de `app.js`. Se debe generar el ZPL de nuevo para que la fuente quede rasterizada en la etiqueta.
+Para añadir una tipografía, copia su archivo `.ttf`, `.otf`, `.woff` o `.woff2` y la licencia correspondiente a `fonts/`. El nombre del archivo se usa como nombre de la opción. Ejecuta `python3 scripts/generate-font-manifest.py` para actualizar `fonts/fonts.json`; el workflow de GitHub Pages lo ejecuta automáticamente al publicar. No hace falta editar el HTML, CSS ni JavaScript. Al seleccionar la fuente, se carga desde `fonts/` y se rasteriza en el ZPL. Para probar localmente, sirve el proyecto por HTTP (por ejemplo, `python3 -m http.server`); los módulos ES no funcionan si se abre `index.html` directamente como `file://`.
 
 ## Accesibilidad y límites
 
