@@ -11,7 +11,7 @@ const TEXT_MARGIN = 24;
 const MAX_TEXT_LINES = 40;
 /** Límite de carga para reducir el uso accidental excesivo de memoria. */
 const IMAGE_SIZE_LIMIT = 10 * 1024 * 1024;
-const FONT_FAMILIES = new Set(["DejaVu Sans", "DejaVu Serif", "DejaVu Sans Mono"]);
+const FONT_FAMILIES = new Set(["DejaVu Sans", "DejaVu Serif", "DejaVu Sans Mono","LIBERTARIO"]);
 /** Extensiones consultadas cuando el selector de archivos no informa un MIME. */
 const IMAGE_EXTENSION_PATTERN = /\.(avif|bmp|gif|jpe?g|png|svg|tiff?|webp)$/i;
 const ANCHOR_LABELS = {
